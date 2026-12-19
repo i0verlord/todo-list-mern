@@ -1,8 +1,13 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router-dom";
 import App from "../App.jsx";
+
+vi.mock("../api/tasks.js", () => ({
+  listTasks: vi.fn(async () => []),
+  getWeeks: vi.fn(async () => []),
+}));
 
 function renderAt(path) {
   return render(
