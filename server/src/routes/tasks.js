@@ -8,6 +8,7 @@ import {
   listQuerySchema,
   parseOrThrow,
 } from "../validation/taskSchemas.js";
+import { resolveTimezone, summarizeWeeks } from "../services/weekSummary.js";
 
 const router = Router();
 
@@ -37,8 +38,13 @@ async function findTaskOrThrow(id) {
 
 router.get("/", async (req, res) => {
   const query = parseOrThrow(listQuerySchema, req.query);
-  const tasks = await Task.find(buildFilter(query)).sort({ dueAt: 1, createdAt: 1 });
+  const tasks = await Task.find(buildFilter(query)).sort({ dueAt: 1, createdAt: 1, _id: 1 });
   res.json({ tasks });
+});
+
+router.get("/weeks", async (req, res) => {
+  const weeks = await summarizeWeeks(resolveTimezone(req.query.tz));
+  res.json({ weeks });
 });
 
 router.post("/", async (req, res) => {
