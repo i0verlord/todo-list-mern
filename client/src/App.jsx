@@ -6,7 +6,7 @@ import { isOnboarded } from "./lib/storage.js";
 
 function Shell() {
   return (
-    <div className="mx-auto min-h-dvh w-full max-w-[480px] bg-canvas">
+    <div className="mx-auto min-h-dvh w-full max-w-[480px] bg-canvas md:max-w-none">
       <Outlet />
     </div>
   );

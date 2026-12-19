@@ -311,6 +311,15 @@ describe("Home", () => {
     expect(screen.getByRole("link", { name: "Search for a task" })).toHaveAttribute("href", "/search");
   });
 
+  it("shows the add task button as a FAB on small screens and inline with a label from the md breakpoint", async () => {
+    renderHome();
+    await screen.findByRole("button", { name: "Write report" });
+
+    const button = screen.getByRole("button", { name: "Add task" });
+    expect(button).toHaveClass("fixed", "rounded-full", "md:static", "md:rounded-none");
+    expect(within(button).getByText("Add Task")).toHaveClass("hidden", "md:inline");
+  });
+
   it("creates a task on the selected day from the FAB and lists it", async () => {
     const user = userEvent.setup();
     renderHome();
