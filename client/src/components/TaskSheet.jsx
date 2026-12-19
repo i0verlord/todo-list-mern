@@ -174,7 +174,7 @@ function TaskSheetForm({ mode, task, defaultDate, onClose, onSaved }) {
           <textarea
             maxLength={DESCRIPTION_MAX}
             placeholder="Add Description"
-            className="block h-[100px] w-full resize-none rounded-none border border-line bg-white py-2.5 pr-2.5 pl-[9px] text-sm/5 text-ink placeholder:text-ink aria-invalid:border-danger"
+            className="block h-[100px] w-full resize-none rounded-none border border-line bg-white py-2.5 pr-2.5 pl-[9px] text-sm/5 text-ink placeholder:text-muted aria-invalid:border-danger"
             {...fieldProps("description")}
           />
         </Field>
