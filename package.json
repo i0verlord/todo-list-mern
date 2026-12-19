@@ -1,0 +1,11 @@
+{
+  "name": "todo-app",
+  "private": true,
+  "type": "module",
+  "workspaces": ["server", "client"],
+  "scripts": {
+    "dev": "npm run dev -w server",
+    "test": "npm test --workspaces --if-present"
+  },
+  "engines": { "node": ">=24" }
+}
