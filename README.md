@@ -2,8 +2,8 @@
 
 A mobile-first to-do list app built with the MERN stack. Tasks are scheduled for a specific date and time, grouped by week (Monday to Sunday), and tracked from a home screen that shows open and completed counts per week. The React client talks to its own Express and MongoDB API, which also runs as a Netlify Function in production.
 
-- Live demo: <netlify-url>
-- Repository: <github-url>
+- Live demo: https://weekly-todo-mern.netlify.app
+- Repository: https://github.com/i0verlord/todo-list-mern
 
 ## Features
 
@@ -136,7 +136,7 @@ This runs both workspaces with Vitest. Server tests use Supertest against an in-
 4. In Netlify, choose Add new site, then Import an existing project, and select the repository.
 5. Leave the build settings as they are. `netlify.toml` sets the build command (`npm run build`), the publish directory (`client/dist`), the functions directory (`netlify/functions`), Node 22, and the redirects for `/api/*` and the single-page app fallback.
 6. Under Site configuration, Environment variables, add `MONGODB_URI` with the Atlas connection string.
-7. Deploy. Check `<netlify-url>/api/health`; it should return `{"status":"ok"}`.
+7. Deploy. Check `https://weekly-todo-mern.netlify.app/api/health`; it should return `{"status":"ok"}`.
 
 ## Design decisions and trade-offs
 
