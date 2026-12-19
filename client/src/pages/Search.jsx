@@ -60,7 +60,7 @@ export default function Search() {
   }
 
   return (
-    <main className="px-6 pt-[19px] pb-10">
+    <main className="px-6 pt-[19px] pb-10 md:mx-auto md:max-w-[688px] md:px-10 md:pt-10">
       <h1 className="sr-only">Search</h1>
       <button
         type="button"
