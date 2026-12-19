@@ -1,3 +1,4 @@
+import { useEffect, useRef } from "react";
 import Checkbox from "./Checkbox.jsx";
 import { Edit, Trash } from "./icons.jsx";
 import useSwipeToReveal, { REVEAL_WIDTH } from "../hooks/useSwipeToReveal.js";
@@ -9,18 +10,24 @@ const PRIORITIES = {
   low: { label: "Low", className: "text-muted" },
 };
 
-const iconButton =
-  "flex size-10 shrink-0 items-center justify-center text-faint hover:text-muted";
+const iconButton = "flex size-10 shrink-0 items-center justify-center text-faint hover:text-muted";
 
 export default function TaskRow({ task, showDay, onToggle, onEdit, onDelete }) {
   const completed = task.status === "completed";
   const priority = PRIORITIES[task.priority];
-  const { rowRef, isOpen, dragging, offset, contentHandlers } =
-    useSwipeToReveal();
+  const { rowRef, isOpen, dragging, offset, contentHandlers } = useSwipeToReveal();
+
+  const deleteRef = useRef(null);
+  const titleRef = useRef(null);
+
+  useEffect(() => {
+    if (!isOpen && deleteRef.current === document.activeElement) titleRef.current?.focus();
+  }, [isOpen]);
 
   return (
     <li ref={rowRef} className="relative h-16 overflow-hidden">
       <button
+        ref={deleteRef}
         type="button"
         aria-hidden={!isOpen}
         tabIndex={isOpen ? 0 : -1}
@@ -44,6 +51,7 @@ export default function TaskRow({ task, showDay, onToggle, onEdit, onDelete }) {
         <div className="ml-0.5 flex h-full min-w-0 flex-1 items-center border-b border-line">
           <div className="min-w-0 flex-1 pr-2">
             <button
+              ref={titleRef}
               type="button"
               onClick={() => onEdit(task)}
               className={`block max-w-full truncate text-left text-sm/[21px] font-medium text-ink ${completed ? "line-through" : ""}`}
@@ -61,12 +69,7 @@ export default function TaskRow({ task, showDay, onToggle, onEdit, onDelete }) {
               )}
             </p>
           </div>
-          <button
-            type="button"
-            aria-label={`Delete ${task.title}`}
-            onClick={() => onDelete(task)}
-            className={iconButton}
-          >
+          <button type="button" aria-label={`Delete ${task.title}`} onClick={() => onDelete(task)} className={iconButton}>
             <Trash className="size-6" />
           </button>
           <button

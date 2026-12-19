@@ -59,9 +59,7 @@ describe("TaskRow swipe to delete", () => {
     const action = revealedDelete("Buy milk");
     expect(action).toHaveAttribute("aria-hidden", "true");
     expect(action).toHaveAttribute("tabindex", "-1");
-    expect(
-      screen.queryByRole("button", { name: "Delete" }),
-    ).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Delete" })).not.toBeInTheDocument();
   });
 
   it("opens when dragged past 40px and exposes a focusable Delete button", () => {
@@ -95,9 +93,7 @@ describe("TaskRow swipe to delete", () => {
     expect(rowContent("Buy milk")).toHaveStyle({
       transform: "translateX(0px)",
     });
-    expect(
-      screen.queryByRole("button", { name: "Delete" }),
-    ).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Delete" })).not.toBeInTheDocument();
   });
 
   it("ignores vertical gestures", () => {
@@ -128,9 +124,7 @@ describe("TaskRow swipe to delete", () => {
     swipe(rowContent("Buy milk"), 60);
     fireEvent.click(screen.getByRole("button", { name: "Delete" }));
 
-    expect(handlers.onDelete).toHaveBeenCalledWith(
-      expect.objectContaining({ id: "a" }),
-    );
+    expect(handlers.onDelete).toHaveBeenCalledWith(expect.objectContaining({ id: "a" }));
   });
 
   it("closes the open row when another row opens", () => {
@@ -173,5 +167,15 @@ describe("TaskRow swipe to delete", () => {
     expect(rowContent("Buy milk")).toHaveStyle({
       transform: "translateX(0px)",
     });
+  });
+
+  it("moves focus to the title when the row closes with Delete focused", () => {
+    renderRows(newHandlers());
+
+    swipe(rowContent("Buy milk"), 60);
+    screen.getByRole("button", { name: "Delete" }).focus();
+    fireEvent.keyDown(document, { key: "Escape" });
+
+    expect(screen.getByRole("button", { name: "Buy milk" })).toHaveFocus();
   });
 });
