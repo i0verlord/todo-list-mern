@@ -5,11 +5,11 @@ import { disconnectDb } from "../src/db.js";
 const PREFIX = "/.netlify/functions/api";
 let handler;
 
-function invoke(method, path, body, queryStringParameters = {}) {
+function invoke(method, path, body, queryStringParameters = {}, prefix = PREFIX) {
   return handler(
     {
       httpMethod: method,
-      path: `${PREFIX}${path}`,
+      path: `${prefix}${path}`,
       headers: { "content-type": "application/json" },
       queryStringParameters,
       body: body === undefined ? null : JSON.stringify(body),
@@ -63,5 +63,17 @@ describe("netlify function handler", () => {
     const res = await invoke("GET", "/nope");
     expect(res.statusCode).toBe(404);
     expect(JSON.parse(res.body)).toEqual({ error: { message: "Not found" } });
+  });
+
+  it("serves requests whose path keeps the original /api prefix", async () => {
+    const health = await invoke("GET", "/health", undefined, {}, "/api");
+    expect(health.statusCode).toBe(200);
+    expect(JSON.parse(health.body)).toEqual({ status: "ok" });
+
+    const created = await invoke("POST", "/tasks", { title: "Direct", dueAt: "2026-12-21T09:30:00.000Z" }, {}, "/api");
+    expect(created.statusCode).toBe(201);
+
+    const found = await invoke("GET", "/tasks", undefined, { q: "dir" }, "/api");
+    expect(JSON.parse(found.body).tasks.map((task) => task.title)).toEqual(["Direct"]);
   });
 });
