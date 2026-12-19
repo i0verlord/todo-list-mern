@@ -304,6 +304,42 @@ describe("Home", () => {
     expect(await within(summaryCard("Task Pending")).findByText("03")).toBeInTheDocument();
   });
 
+  it("selects the saved task's day when it lands on another day of the same week", async () => {
+    const user = userEvent.setup();
+    renderHome();
+    await screen.findByRole("button", { name: "Write report" });
+    await user.click(screen.getByRole("button", { name: "Friday, December 18" }));
+
+    await user.click(screen.getByRole("button", { name: "Add task" }));
+    const dialog = screen.getByRole("dialog", { name: "Add New Task" });
+    await user.type(within(dialog).getByLabelText("Task title"), "Brunch");
+    fireEvent.change(within(dialog).getByLabelText("Set Time"), { target: { value: "11:00" } });
+    fireEvent.change(within(dialog).getByLabelText("Set Date"), { target: { value: "2026-12-19" } });
+    await user.click(within(dialog).getByRole("button", { name: "Create task" }));
+
+    expect(createTask).toHaveBeenCalledWith(expect.objectContaining({ dueAt: new Date(2026, 11, 19, 11, 0).toISOString() }));
+    expect(await screen.findByRole("heading", { name: "Tasks on Sat 19" })).toBeInTheDocument();
+    expect(await screen.findByRole("button", { name: "Brunch" })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Call mom" })).not.toBeInTheDocument();
+  });
+
+  it("keeps the week view when the saved task stays in the focused week", async () => {
+    const user = userEvent.setup();
+    renderHome();
+    await screen.findByRole("button", { name: "Write report" });
+    await user.click(screen.getByRole("button", { name: "View All" }));
+
+    await user.click(screen.getByRole("button", { name: "Edit Write report" }));
+    const dialog = screen.getByRole("dialog", { name: "Edit Task" });
+    fireEvent.change(within(dialog).getByLabelText("Set Date"), { target: { value: "2026-12-20" } });
+    await user.click(within(dialog).getByRole("button", { name: "Save changes" }));
+
+    expect(updateTask).toHaveBeenCalledWith("t1", { dueAt: new Date(2026, 11, 20, 9, 30).toISOString() });
+    expect(await screen.findByText("Sun 20 ·")).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "This Week" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Write report" })).toBeInTheDocument();
+  });
+
   it("edits a task from its row and follows it into another week", async () => {
     const user = userEvent.setup();
     renderHome();

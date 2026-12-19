@@ -53,7 +53,8 @@ export default function Home() {
     setSheet(null);
     data.refresh();
     const due = new Date(task.dueAt);
-    if (!isSameDay(startOfWeek(due), weekStart)) selectDay(addDays(due, 0));
+    const visible = scope === "week" ? isSameDay(startOfWeek(due), weekStart) : isSameDay(due, selectedDate);
+    if (!visible) selectDay(addDays(due, 0));
   }
 
   function retry() {
