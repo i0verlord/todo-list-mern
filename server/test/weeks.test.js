@@ -87,4 +87,17 @@ describe("GET /api/tasks/weeks", () => {
     expect(res.status).toBe(200);
     expect(res.body.weeks[0].weekStart).toBe("2026-12-14");
   });
+
+  it("accepts a lowercase zone name by resolving the canonical one", async () => {
+    await createTask("2026-12-20T20:00:00.000Z");
+    const res = await getWeeks("?tz=asia/kolkata");
+    expect(res.status).toBe(200);
+    expect(res.body.weeks[0].weekStart).toBe("2026-12-21");
+  });
+
+  it("rejects a repeated tz parameter", async () => {
+    const res = await getWeeks("?tz=UTC&tz=Asia/Kolkata");
+    expect(res.status).toBe(400);
+    expect(res.body.error.message).toBe("Invalid timezone");
+  });
 });

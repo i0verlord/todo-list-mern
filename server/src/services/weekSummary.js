@@ -3,14 +3,20 @@ import { HttpError } from "../lib/httpError.js";
 
 const DEFAULT_TIMEZONE = "UTC";
 
+function invalidTimezone() {
+  return new HttpError(400, "Invalid timezone", [{ path: "tz", message: "Invalid timezone" }]);
+}
+
 export function resolveTimezone(value) {
-  const tz = typeof value === "string" && value.trim() ? value.trim() : DEFAULT_TIMEZONE;
-  try {
-    new Intl.DateTimeFormat(undefined, { timeZone: tz });
-  } catch {
-    throw new HttpError(400, "Invalid timezone", [{ path: "tz", message: "Invalid timezone" }]);
+  if (Array.isArray(value) || (value !== undefined && typeof value !== "string")) {
+    throw invalidTimezone();
   }
-  return tz;
+  const tz = value?.trim() || DEFAULT_TIMEZONE;
+  try {
+    return new Intl.DateTimeFormat(undefined, { timeZone: tz }).resolvedOptions().timeZone;
+  } catch {
+    throw invalidTimezone();
+  }
 }
 
 function countStatus(status) {
