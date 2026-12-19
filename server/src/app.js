@@ -2,6 +2,7 @@ import express from "express";
 import helmet from "helmet";
 import cors from "cors";
 import { loadConfig } from "./config.js";
+import tasksRouter from "./routes/tasks.js";
 import { errorHandler, notFoundHandler } from "./middleware/errorHandler.js";
 
 export function createApp(config = loadConfig()) {
@@ -13,6 +14,8 @@ export function createApp(config = loadConfig()) {
   app.get("/api/health", (req, res) => {
     res.json({ status: "ok" });
   });
+
+  app.use("/api/tasks", tasksRouter);
 
   app.use(notFoundHandler);
   app.use(errorHandler);
