@@ -9,14 +9,15 @@ function nextStatus(task) {
   return task.status === "completed" ? "in_progress" : "completed";
 }
 
-export function useTaskList({ from, to, version, onChanged, onError }) {
-  const rangeKey = `${from}|${to}`;
+export function useTaskList({ from, to, q, enabled = true, version, onChanged, onError }) {
+  const rangeKey = `${from}|${to}|${q}`;
   const [state, setState] = useState({ rangeKey: null, tasks: [], error: null });
   const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
+    if (!enabled) return undefined;
     let active = true;
-    listTasks({ from, to }).then(
+    listTasks({ from, to, q }).then(
       (tasks) => {
         if (active) setState({ rangeKey, tasks, error: null });
       },
@@ -33,7 +34,7 @@ export function useTaskList({ from, to, version, onChanged, onError }) {
     return () => {
       active = false;
     };
-  }, [from, to, rangeKey, version, attempt]);
+  }, [from, to, q, enabled, rangeKey, version, attempt]);
 
   function setTasks(update) {
     setState((current) => ({ ...current, tasks: update(current.tasks) }));
@@ -68,7 +69,7 @@ export function useTaskList({ from, to, version, onChanged, onError }) {
 
   return {
     tasks: state.tasks,
-    loading: state.rangeKey !== rangeKey,
+    loading: enabled && state.rangeKey !== rangeKey,
     error: state.error,
     reload: () => setAttempt((value) => value + 1),
     toggle,

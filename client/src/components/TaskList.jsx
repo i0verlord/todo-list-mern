@@ -2,7 +2,7 @@ import TaskRow from "./TaskRow.jsx";
 
 const note = "py-4 text-xs/[18px] text-muted";
 
-export default function TaskList({ tasks, loading, showDay, emptyText, onToggle, onEdit, onDelete }) {
+export default function TaskList({ tasks, loading, showDay, showDate, emptyText, onToggle, onEdit, onDelete }) {
   if (loading) {
     return (
       <p role="status" className={note}>
@@ -22,6 +22,7 @@ export default function TaskList({ tasks, loading, showDay, emptyText, onToggle,
           key={task.id}
           task={task}
           showDay={showDay}
+          showDate={showDate}
           onToggle={onToggle}
           onEdit={onEdit}
           onDelete={onDelete}

@@ -2,7 +2,7 @@ import { useEffect, useRef } from "react";
 import Checkbox from "./Checkbox.jsx";
 import { Edit, Trash } from "./icons.jsx";
 import useSwipeToReveal, { REVEAL_WIDTH } from "../hooks/useSwipeToReveal.js";
-import { formatDayLabel, formatTime } from "../lib/dates.js";
+import { formatDayDate, formatDayLabel, formatTime } from "../lib/dates.js";
 
 const PRIORITIES = {
   high: { label: "High", className: "text-danger" },
@@ -12,7 +12,7 @@ const PRIORITIES = {
 
 const iconButton = "flex size-10 shrink-0 items-center justify-center text-faint hover:text-muted";
 
-export default function TaskRow({ task, showDay, onToggle, onEdit, onDelete }) {
+export default function TaskRow({ task, showDay, showDate, onToggle, onEdit, onDelete }) {
   const completed = task.status === "completed";
   const priority = PRIORITIES[task.priority];
   const { rowRef, isOpen, dragging, offset, contentHandlers } = useSwipeToReveal();
@@ -59,7 +59,9 @@ export default function TaskRow({ task, showDay, onToggle, onEdit, onDelete }) {
               {task.title}
             </button>
             <p className="truncate text-xs/[18px] text-muted">
-              {showDay && <span>{formatDayLabel(task.dueAt)} · </span>}
+              {(showDay || showDate) && (
+                <span>{showDate ? formatDayDate(task.dueAt) : formatDayLabel(task.dueAt)} · </span>
+              )}
               <time dateTime={task.dueAt}>{formatTime(task.dueAt)}</time>
               {priority && (
                 <>

@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   addDays,
   combineDateTime,
+  formatDayDate,
   formatDayLabel,
   formatFullDay,
   formatLongDate,
@@ -110,6 +111,10 @@ describe("dates", () => {
 
   it("formats a day label as weekday and unpadded day", () => {
     expect(formatDayLabel(new Date(2027, 0, 5, 9).toISOString())).toBe("Tue 5");
+  });
+
+  it("formats a day with weekday, day and short month", () => {
+    expect(formatDayDate(new Date(2027, 0, 14, 9).toISOString())).toBe("Thu 14 Jan");
   });
 
   it("formats a month and year", () => {

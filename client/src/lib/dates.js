@@ -71,6 +71,13 @@ export function formatDayLabel(value) {
   return `${weekdayShort.format(date)} ${date.getDate()}`;
 }
 
+const shortDate = new Intl.DateTimeFormat("en-US", { month: "short" });
+
+export function formatDayDate(value) {
+  const date = new Date(value);
+  return `${weekdayShort.format(date)} ${date.getDate()} ${shortDate.format(date)}`;
+}
+
 const monthYear = new Intl.DateTimeFormat("en-US", { month: "long", year: "numeric" });
 
 export function formatMonthYear(value) {
