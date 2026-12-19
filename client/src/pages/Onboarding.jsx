@@ -17,9 +17,9 @@ export default function Onboarding() {
         <ZigzagB className="absolute right-0 top-[435px] h-auto w-[125px] text-primary-soft" />
         <Ring className="absolute -right-[17px] -top-[46px] size-[88px] text-primary-soft" />
       </div>
-      <div className="flex flex-1 flex-col px-6 pb-8 pt-9">
+      <div className="flex flex-1 flex-col px-6 pb-8 pt-6">
         <h1 className="text-2xl/9 font-semibold text-black">Manage What To Do</h1>
-        <p className="mt-6 max-w-[307px] text-xs/[18px] font-normal text-label">
+        <p className="mt-4 max-w-[307px] text-xs/[18px] font-normal text-label">
           The best way to manage what you have to do, don't forget your plans
         </p>
         <button
