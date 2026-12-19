@@ -2,8 +2,12 @@ import { describe, expect, it } from "vitest";
 import {
   addDays,
   combineDateTime,
+  formatDayLabel,
+  formatFullDay,
   formatLongDate,
+  formatMonthYear,
   formatTime,
+  formatWeekdayShort,
   formatWeekRange,
   isSameDay,
   parseDateKey,
@@ -98,5 +102,21 @@ describe("dates", () => {
   it("compares days ignoring time", () => {
     expect(isSameDay(new Date(2026, 11, 14, 1), new Date(2026, 11, 14, 23))).toBe(true);
     expect(isSameDay(new Date(2026, 11, 14, 23), new Date(2026, 11, 15, 0))).toBe(false);
+  });
+
+  it("formats a short weekday", () => {
+    expect(formatWeekdayShort(new Date(2026, 11, 18))).toBe("Fri");
+  });
+
+  it("formats a day label as weekday and unpadded day", () => {
+    expect(formatDayLabel(new Date(2027, 0, 5, 9).toISOString())).toBe("Tue 5");
+  });
+
+  it("formats a month and year", () => {
+    expect(formatMonthYear(new Date(2026, 11, 14))).toBe("December 2026");
+  });
+
+  it("formats a full day for screen readers", () => {
+    expect(formatFullDay(new Date(2026, 11, 18))).toBe("Friday, December 18");
   });
 });

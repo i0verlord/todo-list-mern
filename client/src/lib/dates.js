@@ -59,3 +59,26 @@ export function isSameDay(a, b) {
 export function browserTimeZone() {
   return Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC";
 }
+
+const weekdayShort = new Intl.DateTimeFormat("en-US", { weekday: "short" });
+
+export function formatWeekdayShort(value) {
+  return weekdayShort.format(new Date(value));
+}
+
+export function formatDayLabel(value) {
+  const date = new Date(value);
+  return `${weekdayShort.format(date)} ${date.getDate()}`;
+}
+
+const monthYear = new Intl.DateTimeFormat("en-US", { month: "long", year: "numeric" });
+
+export function formatMonthYear(value) {
+  return monthYear.format(new Date(value));
+}
+
+const fullDay = new Intl.DateTimeFormat("en-US", { weekday: "long", month: "long", day: "numeric" });
+
+export function formatFullDay(value) {
+  return fullDay.format(new Date(value));
+}
