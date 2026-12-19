@@ -12,10 +12,6 @@ import { addDays, formatDayLabel, isSameDay, startOfWeek, toDateKey } from "../l
 
 const noop = () => {};
 
-function initialDayOfWeek(weekStart, today) {
-  return isSameDay(startOfWeek(today), weekStart) ? addDays(today, 0) : weekStart;
-}
-
 function listTitle(scope, selectedDate, today) {
   if (scope === "week") return "This Week";
   return isSameDay(selectedDate, today) ? "Tasks Today" : `Tasks on ${formatDayLabel(selectedDate)}`;
@@ -39,7 +35,9 @@ export default function Home({ onAdd = noop, onEdit = noop }) {
   const bannerError = actionError ?? loadError;
 
   function focusWeek(start) {
-    setSelectedDate(initialDayOfWeek(start, today));
+    const containsToday = isSameDay(startOfWeek(today), start);
+    setSelectedDate(containsToday ? addDays(today, 0) : start);
+    setScope(containsToday ? "day" : "week");
   }
 
   function selectDay(day) {

@@ -152,7 +152,7 @@ describe("Home", () => {
     await user.click(screen.getByRole("button", { name: "Previous week" }));
 
     expect(listTasks).toHaveBeenLastCalledWith(weekRangeIso(new Date(2026, 11, 7)));
-    expect(screen.getByRole("heading", { name: "Tasks on Mon 7" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "This Week" })).toBeInTheDocument();
     expect(await within(summaryCard("Task Pending")).findByText("01")).toBeInTheDocument();
 
     await user.click(screen.getByRole("button", { name: "Next week" }));
@@ -160,6 +160,32 @@ describe("Home", () => {
 
     expect(listTasks).toHaveBeenLastCalledWith(weekRangeIso(new Date(2026, 11, 21)));
     expect(screen.getByText("December 2026")).toBeInTheDocument();
+  });
+
+  it("lists the whole week when navigating to a week without today, then narrows to a picked day", async () => {
+    const user = userEvent.setup();
+    renderHome();
+    await screen.findByRole("button", { name: "Write report" });
+
+    await user.click(screen.getByRole("button", { name: "Previous week" }));
+
+    expect(await screen.findByRole("button", { name: "Last week task" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "This Week" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Show Day" })).toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: "Wednesday, December 9" }));
+
+    expect(screen.getByRole("heading", { name: "Tasks on Wed 9" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Last week task" })).toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: "Monday, December 7" }));
+
+    expect(screen.getByText("No tasks for this day")).toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: "Next week" }));
+
+    expect(await screen.findByRole("heading", { name: "Tasks Today" })).toBeInTheDocument();
+    expect(await screen.findByRole("button", { name: "Write report" })).toBeInTheDocument();
   });
 
   it("toggles a task's status and refreshes the counts", async () => {
@@ -217,12 +243,14 @@ describe("Home", () => {
     const panel = document.getElementById(card.getAttribute("aria-controls"));
     expect(await within(panel).findByRole("button", { name: "Last week task" })).toBeInTheDocument();
     expect(within(panel).getByText("Wed 9 ·")).toBeInTheDocument();
-    expect(screen.getByRole("heading", { name: "Tasks on Mon 7" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "This Week" })).toBeInTheDocument();
+    expect(screen.getAllByRole("button", { name: "Last week task" })).toHaveLength(2);
 
     await user.click(card);
 
     expect(card).toHaveAttribute("aria-expanded", "false");
-    expect(screen.queryByRole("button", { name: "Last week task" })).not.toBeInTheDocument();
+    expect(panel).not.toBeInTheDocument();
+    expect(screen.getAllByRole("button", { name: "Last week task" })).toHaveLength(1);
   });
 
   it("shows a retryable error banner when loading fails", async () => {
