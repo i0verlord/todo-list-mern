@@ -1,9 +1,9 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { render, screen, waitFor, within } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router-dom";
 import Home from "./Home.jsx";
-import { ApiError, deleteTask, getWeeks, listTasks, updateTask } from "../api/tasks.js";
+import { ApiError, createTask, deleteTask, getWeeks, listTasks, updateTask } from "../api/tasks.js";
 import { startOfWeek, toDateKey, weekRangeIso } from "../lib/dates.js";
 
 vi.mock("../api/tasks.js", async (importOriginal) => {
@@ -47,10 +47,10 @@ function summarize(tasks) {
   return [...weeks.values()].sort((a, b) => a.weekStart.localeCompare(b.weekStart));
 }
 
-function renderHome(props = {}) {
+function renderHome() {
   return render(
     <MemoryRouter>
-      <Home {...props} />
+      <Home />
     </MemoryRouter>,
   );
 }
@@ -75,6 +75,11 @@ beforeEach(() => {
   updateTask.mockImplementation(async (id, patch) => {
     db = db.map((task) => (task.id === id ? { ...task, ...patch } : task));
     return db.find((task) => task.id === id);
+  });
+  createTask.mockImplementation(async (body) => {
+    const task = makeTask(`n${db.length}`, body.title, new Date(body.dueAt), body);
+    db = [...db, task];
+    return task;
   });
   deleteTask.mockImplementation(async (id) => {
     db = db.filter((task) => task.id !== id);
@@ -266,15 +271,70 @@ describe("Home", () => {
     expect(screen.queryByRole("alert")).not.toBeInTheDocument();
   });
 
-  it("links the search box to the search screen and calls onAdd from the FAB", async () => {
-    const user = userEvent.setup();
-    const onAdd = vi.fn();
-    renderHome({ onAdd });
+  it("links the search box to the search screen", () => {
+    renderHome();
 
     expect(screen.getByRole("link", { name: "Search for a task" })).toHaveAttribute("href", "/search");
+  });
 
-    await user.click(screen.getByRole("button", { name: "Add task" }));
+  it("creates a task on the selected day from the FAB and lists it", async () => {
+    const user = userEvent.setup();
+    renderHome();
+    await screen.findByRole("button", { name: "Write report" });
+    await user.click(screen.getByRole("button", { name: "Friday, December 18" }));
 
-    expect(onAdd).toHaveBeenCalledWith(new Date(2026, 11, 16));
+    const fab = screen.getByRole("button", { name: "Add task" });
+    await user.click(fab);
+    const dialog = screen.getByRole("dialog", { name: "Add New Task" });
+    expect(within(dialog).getByLabelText("Set Date")).toHaveValue("2026-12-18");
+
+    await user.type(within(dialog).getByLabelText("Task title"), "Buy milk");
+    fireEvent.change(within(dialog).getByLabelText("Set Time"), { target: { value: "08:15" } });
+    await user.click(within(dialog).getByRole("button", { name: "Create task" }));
+
+    expect(createTask).toHaveBeenCalledWith({
+      title: "Buy milk",
+      description: null,
+      priority: null,
+      dueAt: new Date(2026, 11, 18, 8, 15).toISOString(),
+    });
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    expect(fab).toHaveFocus();
+    expect(await screen.findByRole("button", { name: "Buy milk" })).toBeInTheDocument();
+    expect(await within(summaryCard("Task Pending")).findByText("03")).toBeInTheDocument();
+  });
+
+  it("edits a task from its row and follows it into another week", async () => {
+    const user = userEvent.setup();
+    renderHome();
+    await screen.findByRole("button", { name: "Write report" });
+
+    await user.click(screen.getByRole("button", { name: "Edit Write report" }));
+    const dialog = screen.getByRole("dialog", { name: "Edit Task" });
+    expect(within(dialog).getByLabelText("Set Time")).toHaveValue("09:30");
+
+    fireEvent.change(within(dialog).getByLabelText("Set Date"), { target: { value: "2026-12-23" } });
+    await user.click(within(dialog).getByRole("button", { name: "Save changes" }));
+
+    expect(updateTask).toHaveBeenCalledWith("t1", { dueAt: new Date(2026, 11, 23, 9, 30).toISOString() });
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "Tasks on Wed 23" })).toBeInTheDocument();
+    expect(await screen.findByRole("button", { name: "Write report" })).toBeInTheDocument();
+    expect(listTasks).toHaveBeenLastCalledWith(weekRangeIso(new Date(2026, 11, 21)));
+  });
+
+  it("opens the edit sheet from a task title", async () => {
+    const user = userEvent.setup();
+    renderHome();
+
+    await user.click(await screen.findByRole("button", { name: "Gym" }));
+
+    const dialog = screen.getByRole("dialog", { name: "Edit Task" });
+    expect(within(dialog).getByRole("checkbox", { name: "Mark as completed" })).toBeChecked();
+
+    await user.click(within(dialog).getByRole("button", { name: "Close" }));
+
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    expect(updateTask).not.toHaveBeenCalled();
   });
 });

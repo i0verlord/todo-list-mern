@@ -3,6 +3,7 @@ import ErrorBanner from "../components/ErrorBanner.jsx";
 import SearchLauncher from "../components/SearchLauncher.jsx";
 import SummaryCards from "../components/SummaryCards.jsx";
 import TaskList from "../components/TaskList.jsx";
+import TaskSheet from "../components/TaskSheet.jsx";
 import WeekCards from "../components/WeekCards.jsx";
 import WeekStrip from "../components/WeekStrip.jsx";
 import WeeklyProgress from "../components/WeeklyProgress.jsx";
@@ -10,20 +11,19 @@ import { Plus } from "../components/icons.jsx";
 import { useWeekData } from "../hooks/useWeekData.js";
 import { addDays, formatDayLabel, isSameDay, startOfWeek, toDateKey } from "../lib/dates.js";
 
-const noop = () => {};
-
 function listTitle(scope, selectedDate, today) {
   if (scope === "week") return "This Week";
   return isSameDay(selectedDate, today) ? "Tasks Today" : `Tasks on ${formatDayLabel(selectedDate)}`;
 }
 
-export default function Home({ onAdd = noop, onEdit = noop }) {
+export default function Home() {
   const tasksTitleId = useId();
   const [today] = useState(() => new Date());
   const [selectedDate, setSelectedDate] = useState(() => addDays(today, 0));
   const [scope, setScope] = useState("day");
   const [actionError, setActionError] = useState(null);
   const [dismissedError, setDismissedError] = useState(null);
+  const [sheet, setSheet] = useState(null);
 
   const weekStart = startOfWeek(selectedDate);
   const data = useWeekData(weekStart, setActionError);
@@ -43,6 +43,17 @@ export default function Home({ onAdd = noop, onEdit = noop }) {
   function selectDay(day) {
     setSelectedDate(day);
     setScope("day");
+  }
+
+  function openEdit(task) {
+    setSheet({ mode: "edit", task });
+  }
+
+  function handleSaved(task) {
+    setSheet(null);
+    data.refresh();
+    const due = new Date(task.dueAt);
+    if (!isSameDay(startOfWeek(due), weekStart)) selectDay(addDays(due, 0));
   }
 
   function retry() {
@@ -90,7 +101,7 @@ export default function Home({ onAdd = noop, onEdit = noop }) {
           showDay={scope === "week"}
           emptyText={scope === "week" ? "No tasks this week" : "No tasks for this day"}
           onToggle={data.toggle}
-          onEdit={onEdit}
+          onEdit={openEdit}
           onDelete={data.remove}
         />
       </section>
@@ -101,16 +112,24 @@ export default function Home({ onAdd = noop, onEdit = noop }) {
         onExpandWeek={focusWeek}
         onChanged={data.refresh}
         onError={setActionError}
-        onEdit={onEdit}
+        onEdit={openEdit}
       />
       <button
         type="button"
         aria-label="Add task"
-        onClick={() => onAdd(selectedDate)}
+        onClick={() => setSheet({ mode: "create", date: selectedDate })}
         className="fixed bottom-7 left-1/2 flex size-[76px] -translate-x-1/2 items-center justify-center rounded-full bg-primary text-white"
       >
         <Plus className="size-8" />
       </button>
+      <TaskSheet
+        open={sheet !== null}
+        mode={sheet?.mode}
+        task={sheet?.task}
+        defaultDate={sheet?.date}
+        onClose={() => setSheet(null)}
+        onSaved={handleSaved}
+      />
     </main>
   );
 }
