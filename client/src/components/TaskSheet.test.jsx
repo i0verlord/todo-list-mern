@@ -40,6 +40,14 @@ describe("TaskSheet", () => {
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   });
 
+  it("is a bottom sheet on small screens and a centred dialog from the md breakpoint", () => {
+    renderSheet();
+
+    const dialog = screen.getByRole("dialog", { name: "Add New Task" });
+    expect(dialog).toHaveClass("w-full", "max-w-[480px]", "animate-sheet-up", "md:max-w-[520px]", "md:animate-dialog-in");
+    expect(dialog.parentElement).toHaveClass("items-end", "md:items-center");
+  });
+
   it("creates a task with a UTC dueAt from the local date and time and no priority", async () => {
     const user = userEvent.setup();
     const created = { ...task, id: "new" };

@@ -67,7 +67,7 @@ export default function BottomSheet({ labelledBy, onClose, children }) {
   useSheetKeys(panelRef, onClose);
 
   return (
-    <div className="fixed inset-0 z-40 flex items-end justify-center">
+    <div className="fixed inset-0 z-40 flex items-end justify-center md:items-center md:p-6">
       <div aria-hidden="true" data-testid="sheet-scrim" onClick={onClose} className="absolute inset-0 bg-scrim" />
       <div
         ref={panelRef}
@@ -75,7 +75,7 @@ export default function BottomSheet({ labelledBy, onClose, children }) {
         aria-modal="true"
         aria-labelledby={labelledBy}
         tabIndex={-1}
-        className="relative max-h-[90vh] w-full max-w-[480px] animate-sheet-up overflow-y-auto overscroll-contain bg-white outline-none"
+        className="relative max-h-[90vh] w-full max-w-[480px] animate-sheet-up md:max-h-[85vh] md:max-w-[520px] md:animate-dialog-in overflow-y-auto overscroll-contain bg-white outline-none"
       >
         {children}
       </div>
