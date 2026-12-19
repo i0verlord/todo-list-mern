@@ -70,7 +70,7 @@ export default function Search() {
       >
         <ArrowLeft className="size-6" />
       </button>
-      <div className="mt-[23px] flex h-[47px] items-center rounded border border-field bg-white pr-4 pl-5">
+      <div className="mt-[23px] flex h-[47px] items-center rounded border border-field bg-white pr-4 pl-5 focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-primary">
         <input
           type="text"
           role="searchbox"
