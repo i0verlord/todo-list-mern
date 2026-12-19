@@ -1,0 +1,65 @@
+@import "tailwindcss";
+@import "@fontsource/poppins/300.css";
+@import "@fontsource/poppins/400.css";
+@import "@fontsource/poppins/500.css";
+@import "@fontsource/poppins/600.css";
+
+@theme {
+  --font-sans: "Poppins", ui-sans-serif, system-ui, sans-serif;
+  --color-primary: #4566ec;
+  --color-primary-soft: #5677ff;
+  --color-progress: #253c98;
+  --color-progress-track: #dadaff;
+  --color-ink: #090e23;
+  --color-muted: #6e7180;
+  --color-label: #717171;
+  --color-faint: #c0c0c0;
+  --color-line: #eaeaea;
+  --color-field: #e6e6e6;
+  --color-canvas: #fdfdff;
+  --color-page: #eef0f6;
+  --color-complete-bg: #eff2ff;
+  --color-complete-badge: #99adff;
+  --color-complete-stroke: #1c3082;
+  --color-pending-bg: #ffe6e7;
+  --color-pending-badge: #ffb1b5;
+  --color-pending-stroke: #b3282d;
+  --color-danger: #ff464d;
+  --color-scrim: rgb(0 0 0 / 0.25);
+}
+
+@layer base {
+  html,
+  body,
+  #root {
+    min-height: 100%;
+  }
+
+  body {
+    margin: 0;
+    background: var(--color-page);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+  }
+
+  button {
+    cursor: pointer;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
