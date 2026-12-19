@@ -1,9 +1,10 @@
 import { Check } from "./icons.jsx";
 
-export default function Checkbox({ checked, onChange, label, className = "" }) {
+export default function Checkbox({ id, checked, onChange, label, className = "" }) {
   return (
     <label className={`relative flex size-10 shrink-0 cursor-pointer items-center justify-center ${className}`}>
       <input
+        id={id}
         type="checkbox"
         checked={checked}
         onChange={onChange}
