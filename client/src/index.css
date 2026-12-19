@@ -26,6 +26,16 @@
   --color-pending-stroke: #b3282d;
   --color-danger: #ff464d;
   --color-scrim: rgb(0 0 0 / 0.25);
+  --animate-sheet-up: sheet-up 200ms ease-out;
+
+  @keyframes sheet-up {
+    from {
+      transform: translateY(100%);
+    }
+    to {
+      transform: translateY(0);
+    }
+  }
 }
 
 @layer base {
